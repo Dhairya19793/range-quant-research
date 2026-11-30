@@ -36,7 +36,7 @@ The UI's probability threshold is an experimental rule and is not personalized a
 - `index.html`: responsive dark research interface and asset controls.
 - `research.js`: deterministic simulation, risk, walk-forward evaluation and strategy functions.
 - `analysis.js`: research views, user interactions and local snapshots.
-- `server.py`: loopback-only HTTP server, price-history/search endpoints and bounded in-memory cache.
+- `server.py`: HTTP server, price-history/search endpoints and bounded in-memory cache. It binds to localhost for local use and to the hosting port when `PORT` is set.
 - `tests/`: numerical, interface-flow and service checks.
 
 Simulations use log returns and a fixed pseudorandom seed. Bootstrap samples individual daily returns with replacement; block bootstrap samples five consecutive returns per block; GBM samples normally distributed log returns using the historical mean and sample standard deviation. Validation makes non-overlapping forecasts using only the previous window. Brier score averages `(forecast - actual)^2`, with actual equal to 1 for a rise and 0 otherwise.
@@ -54,3 +54,7 @@ The tests cover deterministic paths, model ordering, flat prices, risk shocks, c
 ## Portfolio and possible next steps
 
 Show the overview and validation pages in a short demo, explain why model outputs depend on assumptions, and discuss what the historical tests do and do not prove. Use actual measured test results rather than inventing accuracy or user counts. Good next steps include a licensed market-data provider, browser-based accessibility and responsive testing, stronger statistical evaluation with longer datasets, and a proper hosted deployment with monitoring and security review. Do not publish or redistribute provider data without checking the relevant rights.
+
+## Hosting
+
+For a Render web service, choose the Python runtime, use `python3 --version` as the build command and `python3 server.py` as the start command. Render sets `PORT`, and the service binds to `0.0.0.0`. The app is a demonstration, not hardened production infrastructure. Its unofficial Yahoo Finance source can fail or restrict access; verify data rights and availability before public or commercial use.

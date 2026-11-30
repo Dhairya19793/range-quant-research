@@ -1,6 +1,7 @@
 """Local stock scenario site and Yahoo Finance historical-price proxy."""
 import json
 import math
+import os
 import re
 import time
 import threading
@@ -98,6 +99,13 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
+    def send_head(self):
+        path = urllib.parse.urlsplit(self.path).path
+        if path not in ('/', '/index.html', '/research.js', '/analysis.js'):
+            self.send_error(404, 'Not found')
+            return None
+        return super().send_head()
+
     def do_GET(self):
         parsed = urllib.parse.urlsplit(self.path)
         if parsed.path not in ('/api/history', '/api/search'):
@@ -121,6 +129,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(encoded)
 
 if __name__ == '__main__':
-    server = ThreadingHTTPServer(('127.0.0.1', 8765), Handler)
-    print('Open http://127.0.0.1:8765  (press Ctrl+C to stop)', flush=True)
+    port = int(os.environ.get('PORT', '8765'))
+    host = '0.0.0.0' if 'PORT' in os.environ else '127.0.0.1'
+    server = ThreadingHTTPServer((host, port), Handler)
+    print(f'Listening on {host}:{port} (press Ctrl+C to stop)', flush=True)
     server.serve_forever()
